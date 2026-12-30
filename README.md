@@ -12,7 +12,7 @@ Un juego de navegador sobre veinte chihuahuas de Buenos Aires que quieren pasear
 
 ## Creá tu chihuahua
 
-El botón **Crear mi chihuahua** abre un taller para elegir nombre, dueño, pelaje, manchas, ojos, orejas, ropa y accesorios. El nuevo vive en la casa del dueño elegido y sale a pasear con esa manada.
+El botón **Crear mi chihuahua** abre un taller para elegir nombre, dueño, pelaje, manchas, ojos, orejas, ropa y accesorios. Los creados se guardan aparte, en **Tus chihuahuas** (hasta 12), y se suman a la manada del parque de su dueño sin reemplazar a los originales.
 
 ## Controles
 

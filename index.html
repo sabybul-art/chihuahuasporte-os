@@ -53,9 +53,11 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 .card canvas{width:100%;aspect-ratio:32/22;height:auto}
 .card div{padding:10px 12px 12px}
 .card b{display:block;font-size:18px}
-.card em{font:600 13px Asap,sans-serif;background:var(--sun);border-radius:8px;padding:2px 8px;vertical-align:2px}
 .card span{display:block;font-weight:400;font-size:14px;margin-top:3px}
 .card i{display:inline-block;font-style:normal;font-size:13px;margin-top:7px;padding:3px 9px;border-radius:9px;background:#e9e0fa}
+.nuevo{flex:0 1 calc(25% - 10.5px);min-width:150px;min-height:130px;background:#ffffff1f;color:#fff;border:3px dashed #fff9;font-size:17px}
+.nuevo b{display:block;font-size:40px;line-height:1}
+#mios{padding-bottom:0}
 .card.ok i{background:#c9f0b8}
 .card.no{opacity:.7}
 .gate{background:#2f7d3b;color:#fff;text-align:center}
@@ -428,14 +430,19 @@ function limpia(d){const x={n:limpiaNom(d.n)};for(const k of['c','b'])x[k]=esCol
   for(const k of['e','p','cab','cue','ropa'])x[k]=OP[k].some(o=>o[0]===String(d[k]))?String(d[k]):OP[k][0][0];
   for(const k of['cabC','cueC','ropaC'])x[k]=esCol(d[k])?d[k]:COL[0][0];return x}
 function perro(d){const w={};for(const k of['ropa','cue','cab'])if(d[k])w[d[k]]=d[k+'C'];return{n:d.n,c:d.c,b:d.b,m:d.m||0,o:d.o,e:+d.e,p:+d.p,w}}
-for(const l of LV)l.dog0=l.dog;
-const viste=()=>{for(const l of LV)l.dog=S.mios[l.id]?perro(S.mios[l.id]):l.dog0};
+/* Los creados se guardan aparte (S.mios) y se suman a LV como casas extra: mismo dueño, otro perrito.
+   base = id de la casa original */
+const BASE=LV.slice(),MAXM=12;
+const viste=()=>{LV.length=0;LV.push(...BASE,...S.mios.map(m=>{const b=BASE.find(l=>l.id===m.home);return{...b,id:m.id,base:b.id,orig:b.dog.n,dog:perro(m)}}))};
 /* los diálogos nombran al perrito original: si vive otro en la casa, cambia el nombre */
-const conNom=t=>L&&S.mios[L.id]?t.split(L.dog0.n).join(L.dog.n):t;
+const conNom=t=>L&&L.base?t.split(L.orig).join(L.dog.n):t;
 
 /* ---------- Guardado ---------- */
-let S={park:'cen',mios:{},done:{},bests:{},snd:true};
-const load=d=>{const mios={};for(const l of LV)if(d&&d.mios&&d.mios[l.id])mios[l.id]=limpia(d.mios[l.id]);if(d&&d.done)S={mios,park:d.park||'cen',done:d.done,bests:d.bests||(d.best?{cen:d.best}:{}),snd:d.snd!==false};viste()};
+let S={park:'cen',mios:[],done:{},bests:{},snd:true};
+const load=d=>{let mios=[];
+  if(d&&Array.isArray(d.mios))mios=d.mios.filter(m=>m&&/^mio-\w+$/.test(m.id)&&BASE.some(l=>l.id===m.home)).slice(0,MAXM).map(m=>({...limpia(m),id:m.id,home:m.home}));
+  else if(d&&d.mios&&d.done)for(const l of BASE)if(d.mios[l.id]){const id='mio-'+l.id;mios.push({...limpia(d.mios[l.id]),id,home:l.id});if(d.done[l.id]){d.done[id]=d.done[l.id];delete d.done[l.id]}} // guardado viejo: reemplazaban al original
+  if(d&&d.done)S={mios,park:d.park||'cen',done:d.done,bests:d.bests||(d.best?{cen:d.best}:{}),snd:d.snd!==false};viste()};
 try{load(JSON.parse(localStorage.getItem('chihuahuas')))}catch(e){}
 viste();
 const save=()=>{try{localStorage.setItem('chihuahuas',JSON.stringify(S))}catch(e){}};
@@ -688,7 +695,7 @@ function city(c,w,y,f,seed,mn,mx,win){let x=-20,i=seed;while(x<w){i++;const a=50
 
 /* fachadas de los barrios */
 function facade(c,l,t){
-  const W=320,H=220,G=196,id=l.id,done=S.done[l.id];
+  const W=320,H=220,G=196,id=l.base||l.id,done=S.done[l.id];
   const nt=deNoche(l);rr(c,0,0,W,H,0,nt?'#232a63':'#8fd6f2');if(nt)for(let i=0;i<20;i++)el(c,(i*83)%W,(i*29)%90,1.6,1.6,'#fff');city(c,W,G,nt?'#3b3f86':'#b9e3f3',id.length,60,130);
   const kf=l.fac?l.fac[0]:{caro:'casa',tito:'zinc',mercedes:'frances',ruben:'ladrillo'}[id]||'torre',arc=kf==='frances'||kf==='ladrillo';
   const F=l.fac?l.fac.slice(1):{caro:['#ff8f6b','#d9643f'],tito:['#ffcf24','#1f6fd6'],mercedes:['#f3ead8','#cbb994'],ruben:['#c9605a','#8e3b38'],nico:['#8fa8e8','#5c74bd'],marta:['#e9b48a','#b9744a']}[id];
@@ -715,11 +722,13 @@ function fit(cv){const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.c
 
 /* ---------- Mapa ---------- */
 let mode='map',T=0,L=null,G=null,P=null;
+const tarjeta=l=>`<button class="card ${S.done[l.id]?'ok':''} ${lock(l)?'no':''}" data-l="${l.id}"><canvas aria-hidden="true"></canvas><div><b>${l.dog.n}</b><span>${l.base?`Vive con ${l.own.n}, en ${l.barrio}. Pasea en ${PK.find(k=>k.id===parkOf(l)).n}`:`${l.barrio}, con ${l.own.n}, ${l.own.job}`}</span><i>${S.done[l.id]?'¡Convencido! '+S.done[l.id]+' de 3 huesitos':lock(l)?'Necesita '+l.need+' amigos primero':'Quiere salir'}</i></div></button>`;
 function drawMap(){
   $('tabs').innerHTML=PK.map(k=>{const n=pack(k.id).length;return `<button id="tab-${k.id}" data-tab="${k.id}" aria-pressed="${S.park===k.id}"><canvas aria-hidden="true" data-k="${k.id}"></canvas><b>${k.n}</b><span>${n<MIN?n+' de '+MIN+' listos':'¡Abierto!'}</span></button>`}).join('');
   const k=PK.find(k=>k.id===S.park)||PK[0],L=LV.filter(l=>parkOf(l)===k.id),n=pack(k.id).length,b=S.bests[k.id],f=MIN-n;
   $('zonas').innerHTML=`<section class="gate ${k.id}"><canvas aria-hidden="true" data-k="${k.id}"></canvas><div><h2>${k.n}</h2><p>${k.txt}</p><p><b>${f>0?`${n?'Ya tenés '+n+'. ':''}${f===1?'Falta 1 chihuahua':'Faltan '+f+' chihuahuas'} para salir.`:`¡Ya son ${n}! ${n<L.length?'Cada amigo extra suma más puntos.':'Está toda la manada.'}`}${b?' Mejor paseo: '+b+' puntos.':''}</b></p><button class="main" data-park="${k.id}" ${f>0?'disabled':''}>Ir al parque</button></div></section>
-    <section class="zona"><h2>¿A quién ayudamos a salir?</h2><div class="cards">${L.map(l=>`<button class="card ${S.done[l.id]?'ok':''} ${lock(l)?'no':''}" data-l="${l.id}"><canvas aria-hidden="true"></canvas><div><b>${l.dog.n}${S.mios[l.id]?' <em>tuyo</em>':''}</b><span>${l.barrio}, con ${l.own.n}, ${l.own.job}</span><i>${S.done[l.id]?'¡Convencido! '+S.done[l.id]+' de 3 huesitos':lock(l)?'Necesita '+l.need+' amigos primero':'Quiere salir'}</i></div></button>`).join('')}</div></section>`;
+    <section class="zona" id="mios"><h2>Tus chihuahuas</h2><div class="cards">${LV.filter(l=>l.base).map(tarjeta).join('')}${S.mios.length<MAXM?`<button class="nuevo" data-crear><b>+</b>${S.mios.length?'Crear otro':'Crear mi chihuahua'}</button>`:''}</div></section>
+    <section class="zona"><h2>¿A quién ayudamos a salir?</h2><div class="cards">${L.filter(l=>!l.base).map(tarjeta).join('')}</div></section>`;
   $('hero').classList.toggle('noche',S.park==='ave');
   $('reset').hidden=!friends().length;
   cardsDraw();
@@ -739,34 +748,36 @@ function hero(){
   const s=clamp(w/1050,.42,.85);const a=LV.filter(l=>parkOf(l)===S.park),sp=w/(a.length+.3);a.forEach((l,i)=>dog(c,sp*(i+.55),h-12,s*1.05,1,l.dog,{t:T+i*.7,happy:S.done[l.id]}));
 }
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;S.park=b.dataset.tab;save();drawMap();$('tab-'+S.park).focus({preventScroll:true})};
-$('zonas').onclick=e=>{const p=e.target.closest('[data-park]');if(p)return startPark(p.dataset.park);const b=e.target.closest('.card');if(!b)return;const l=LV.find(x=>x.id===b.dataset.l);if(lock(l))return card(`<h2>${l.own.n} no sale si no hay grupo</h2><p>Sacá primero a ${l.need} chihuahuas de otros barrios y volvé por ${l.dog.n}.</p><div class="row"><button class="main" data-a="close">Dale</button></div>`);intro(l)};
+$('zonas').onclick=e=>{const p=e.target.closest('[data-park]');if(p)return startPark(p.dataset.park);if(e.target.closest('[data-crear]'))return taller();const b=e.target.closest('.card');if(!b)return;const l=LV.find(x=>x.id===b.dataset.l);if(lock(l))return card(`<h2>${l.own.n} no sale si no hay grupo</h2><p>Sacá primero a ${l.need} chihuahuas de otros barrios y volvé por ${l.dog.n}.</p><div class="row"><button class="main" data-a="close">Dale</button></div>`);intro(l)};
 
 /* ---------- Taller ---------- */
 let CR=null;
 const azar=()=>{const k=(o,p)=>Math.random()<p?'':uno(OP[o].slice(1))[0];return{n:uno(NOM),c:uno(OP.c)[0],b:uno(OP.b)[0],m:k('m',.5),o:k('o',.3),e:uno(['0','0','1','2']),p:uno(['0','1']),cab:k('cab',.25),cabC:uno(COL)[0],cue:k('cue',.3),cueC:uno(COL)[0],ropa:k('ropa',.3),ropaC:uno(COL)[0]}};
-function taller(home,dr){
-  const libre=LV.filter(l=>!lock(l)&&!S.mios[l.id]);
-  CR=dr||{...(home&&S.mios[home]?S.mios[home]:azar()),home:home||(uno(libre.filter(l=>!S.done[l.id]).length?libre.filter(l=>!S.done[l.id]):LV.filter(l=>!lock(l)))).id,de:home&&S.mios[home]?home:''};
+function taller(de,home,dr){ // de = id de uno creado (editar); home = dueño sugerido
+  const m=S.mios.find(m=>m.id===de),ab=BASE.filter(l=>!lock(l));
+  if(!m&&S.mios.length>=MAXM)return card(`<h2>¡Casa llena!</h2><p>Ya tenés ${MAXM} chihuahuas creados. Para hacer otro, eliminá alguno desde "Cambiarle el look".</p><div class="row"><button class="main" data-a="close">Dale</button></div>`);
+  const pk=ab.filter(l=>parkOf(l)===S.park);
+  CR=dr||(m?{...m}:{...azar(),home:home||uno(pk.length?pk:ab).id});CR.de=m?m.id:'';
   const btn=(k,o)=>`<button type="button" data-k="${k}" data-v="${o[0]}">${o[1]}</button>`,
    sw=(k,o)=>o[0]&&o[0]!=='dos'?`<button type="button" class="sw" data-k="${k}" data-v="${o[0]}" style="background:${o[0]}" aria-label="${o[1]}" title="${o[1]}"></button>`:btn(k,o),
    cols=(k,a,t)=>`<div class="ops" data-c="${k}">${a.map(o=>sw(k,o)).join('')}<input type="color" id="cr-${k}" data-k="${k}" aria-label="${t}: otro color"><small>Otro color</small></div>`,
    set=(t,h)=>`<fieldset><legend>${t}</legend>${h}</fieldset>`,chips=k=>`<div class="ops">${OP[k].map(o=>btn(k,o)).join('')}</div>`;
   $('crF').innerHTML=`<h2>${CR.de?'Cambiale el look':'Creá tu chihuahua'}</h2>
    <div><label for="crN">Nombre</label><div class="ops"><input id="crN" maxlength="16" autocomplete="off"><button type="button" data-x="azar">Sorprendeme</button></div><p id="crE" role="alert"></p></div>
-   <div><label for="crH">¿Con qué dueño vive?</label><div class="ops"><select id="crH">${PK.map(k=>`<optgroup label="${k.n}">${LV.filter(l=>parkOf(l)===k.id).map(l=>`<option value="${l.id}" ${lock(l)?'disabled':''}>${l.own.n}, ${l.own.job} (${l.barrio})${lock(l)?': necesita '+l.need+' amigos':''}</option>`).join('')}</optgroup>`).join('')}</select><button type="button" data-x="dueno">Al azar</button></div><p id="crT"></p></div>
+   <div><label for="crH">¿Con qué dueño vive?</label><div class="ops"><select id="crH">${PK.map(k=>`<optgroup label="${k.n}">${BASE.filter(l=>parkOf(l)===k.id).map(l=>`<option value="${l.id}" ${lock(l)?'disabled':''}>${l.own.n}, ${l.own.job} (${l.barrio})${lock(l)?': necesita '+l.need+' amigos':''}</option>`).join('')}</optgroup>`).join('')}</select><button type="button" data-x="dueno">Al azar</button></div><p id="crT"></p></div>
    ${set('Pelaje',cols('c',OP.c,'Pelaje'))}${set('Panza y hocico',cols('b',OP.b,'Panza'))}${set('Manchas',cols('m',OP.m,'Manchas'))}
    ${set('Largo del pelo',chips('p'))}${set('Orejas',chips('e'))}${set('Ojos',cols('o',OP.o,'Ojos'))}
    ${set('Ropa',chips('ropa')+cols('ropaC',COL,'Ropa'))}${set('En la cabeza',chips('cab')+cols('cabC',COL,'Cabeza'))}${set('En el cuello',chips('cue')+cols('cueC',COL,'Cuello'))}
-   <div class="fin"><button type="submit" class="main" id="crGo"></button>${CR.de?'<button type="button" class="alt" data-x="fuera"></button>':''}<button type="button" class="alt" data-x="cerrar">Cancelar</button></div>`;
+   <div class="fin"><button type="submit" class="main" id="crGo"></button>${CR.de?'<button type="button" class="alt" data-x="fuera">Eliminar</button>':''}<button type="button" class="alt" data-x="cerrar">Cancelar</button></div>`;
   $('crea').hidden=false;$('crea').scrollTop=0;$('map').inert=true;pinta()}
 function pinta(){
   const l=LV.find(l=>l.id===CR.home)||LV[0];if(limpiaNom($('crN').value)!==CR.n)$('crN').value=CR.n;$('crH').value=l.id;
   $('crF').querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(CR[b.dataset.k])===b.dataset.v));
   $('crF').querySelectorAll('input[type=color]').forEach(i=>{const v=CR[i.dataset.k];i.value=esCol(v)?v:'#888888'});
   for(const k of['ropa','cab','cue'])$('crF').querySelector(`[data-c=${k}C]`).hidden=!CR[k];
-  const act=l.dog.n,mismo=CR.de===l.id;
-  $('crT').textContent=mismo?`Ya vive con ${l.own.n}.`:`Va a ocupar el lugar de ${act}.${S.done[l.id]?` ${act} ya había salido: tu chihuahua va a tener que convencer a ${l.own.n} de nuevo.`:''}`;
-  $('crGo').textContent='A convencer a '+l.own.n;const o=$('crF').querySelector('[data-x=fuera]');if(o)o.textContent='Que vuelva '+LV.find(l=>l.id===CR.de).dog0.n}
+  const m=S.mios.find(m=>m.id===CR.de);
+  $('crT').textContent=`Vive en ${l.barrio} y pasea con la manada de ${PK.find(k=>k.id===parkOf(l)).n}.${m&&S.done[m.id]&&m.home!==l.id?` Como cambia de dueño, va a tener que convencer a ${l.own.n}.`:''}`;
+  $('crGo').textContent='Guardar y convencer a '+l.own.n}
 function cierra(){CR=null;$('crea').hidden=true;$('map').inert=false;drawMap()}
 function previa(){const[c,w,h]=fit($('cPv')),l=LV.find(l=>l.id===CR.home)||LV[0],k=Math.min(w/430,h/330),g=h-34*k;
   rr(c,0,0,w,h,0,l.wall);for(let x=0;x<w;x+=64*k)rr(c,x,0,32*k,h,0,l.wall2);rr(c,0,g-62*k,w,14*k,0,'#fff');rr(c,0,g-48*k,w,h,0,l.floor);el(c,w/2,g+4*k,w*.46,20*k,l.chair+'99');
@@ -775,20 +786,22 @@ $('crear').onclick=()=>taller();
 $('crF').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{k,v,x}=b.dataset;
   if(k){CR[k]=v;pinta()}
   else if(x==='azar'){Object.assign(CR,azar(),CR.de?{n:CR.n}:{});$('crE').textContent='';pinta();sfx.pick()}
-  else if(x==='dueno'){CR.home=uno(LV.filter(l=>!lock(l)&&l.id!==CR.home)).id;pinta();sfx.pick()}
-  else if(x==='fuera'){delete S.mios[CR.de];viste();save();cierra()}
+  else if(x==='dueno'){CR.home=uno(BASE.filter(l=>!lock(l)&&l.id!==CR.home)).id;pinta();sfx.pick()}
+  else if(x==='fuera'){const id=CR.de;card(`<h2>¿Eliminar a ${S.mios.find(m=>m.id===id).n}?</h2><p>Se borra de Tus chihuahuas y no se puede recuperar.</p><div class="row"><button class="main" data-a="n">No, que se quede</button><button class="alt" data-a="y">Sí, eliminar</button></div>`,{y:()=>{S.mios=S.mios.filter(m=>m.id!==id);delete S.done[id];viste();save();cierra()}})}
   else if(x==='cerrar')cierra()};
 $('crF').oninput=e=>{const t=e.target;if(t.id==='crN'){CR.n=limpiaNom(t.value);$('crE').textContent=''}else if(t.id==='crH'){CR.home=t.value;pinta()}else if(t.type==='color'){CR[t.dataset.k]=t.value;pinta()}};
 $('crF').onsubmit=e=>{e.preventDefault();if(!CR.n){$('crE').textContent='Ponele un nombre para que el dueño lo pueda llamar.';$('crN').focus();return}
-  const l=LV.find(l=>l.id===CR.home);if(!l||lock(l))return;if(CR.de&&CR.de!==l.id)delete S.mios[CR.de];if(CR.de!==l.id)delete S.done[l.id];
-  S.mios[l.id]=limpia(CR);S.park=parkOf(l);viste();save();cierra();intro(l)};
+  const b=BASE.find(l=>l.id===CR.home);if(!b||lock(b)&&!CR.de)return;
+  const id=CR.de||'mio-'+Date.now().toString(36),k=S.mios.findIndex(m=>m.id===id),n={...limpia(CR),id,home:b.id};
+  if(k<0)S.mios.push(n);else{if(S.mios[k].home!==n.home)delete S.done[id];S.mios[k]=n}
+  S.park=parkOf(b);viste();save();const l=LV.find(l=>l.id===id);cierra();$('mios').scrollIntoView();lock(l)||intro(l)};
 
 /* ---------- Tarjetas ---------- */
 let acts={};
 function card(html,a={},pic){acts=a;const d=$('card').firstElementChild;d.innerHTML=html;$('card').hidden=false;if(pic){const[c,w,h]=fit(d.querySelector('canvas'));pic(c,w,h)}d.querySelector('button')?.focus({preventScroll:true})}
 $('card').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;$('card').hidden=true;acts[b.dataset.a]?.()};
 function intro(l){
-  card(`<canvas aria-hidden="true"></canvas><h2>${l.dog.n} y ${l.own.n}</h2><p>${l.own.n} tiene ${l.own.age} años y es ${l.own.job}. Para salir hay que desarmarle tres excusas.</p><ul>${l.traits.map(x=>`<li>${x}</li>`).join('')}</ul><p>Cada cosa funciona en su momento: fijate qué está haciendo. Si te mira, no agarres nada. Si no sabés qué hacer, preguntale a la paloma de la ventana.</p><p>Tocá una cosa para acercarte y tocala de nuevo para usarla. Con teclado: flechas, E para usar y 1 a 4 para los trucos.</p>${deNoche(l)?'<p><b>Ojo, es de noche:</b> caen visitas. Escuchá qué dicen y elegí el truco justo antes de que se les acabe el tiempo.</p>':''}<div class="row"><button class="main" data-a="go">A convencer</button><button class="alt" data-a="c">${S.mios[l.id]?'Cambiarle el look':'Jugar con uno creado por mí'}</button><button class="alt" data-a="close">Volver</button></div>`,{go:()=>startHome(l),c:()=>taller(l.id)},(c,w,h)=>{rr(c,0,0,w,h,0,l.wall);rr(c,0,h-26,w,26,0,l.floor);person(c,w*.64,h-10,.7,l.own,l.sts[2],{chair:l.chair,look:-1,t:1});dog(c,w*.27,h-10,1.1,1,l.dog,{t:1})})}
+  card(`<canvas aria-hidden="true"></canvas><h2>${l.dog.n} y ${l.own.n}</h2><p>${l.own.n} tiene ${l.own.age} años y es ${l.own.job}. Para salir hay que desarmarle tres excusas.</p><ul>${l.traits.map(x=>`<li>${x}</li>`).join('')}</ul><p>Cada cosa funciona en su momento: fijate qué está haciendo. Si te mira, no agarres nada. Si no sabés qué hacer, preguntale a la paloma de la ventana.</p><p>Tocá una cosa para acercarte y tocala de nuevo para usarla. Con teclado: flechas, E para usar y 1 a 4 para los trucos.</p>${deNoche(l)?'<p><b>Ojo, es de noche:</b> caen visitas. Escuchá qué dicen y elegí el truco justo antes de que se les acabe el tiempo.</p>':''}<div class="row"><button class="main" data-a="go">A convencer</button><button class="alt" data-a="c">${l.base?'Cambiarle el look':'Crear uno para '+l.own.n}</button><button class="alt" data-a="close">Volver</button></div>`,{go:()=>startHome(l),c:()=>l.base?taller(l.id):taller('',l.id)},(c,w,h)=>{rr(c,0,0,w,h,0,l.wall);rr(c,0,h-26,w,26,0,l.floor);person(c,w*.64,h-10,.7,l.own,l.sts[2],{chair:l.chair,look:-1,t:1});dog(c,w*.27,h-10,1.1,1,l.dog,{t:1})})}
 
 /* ---------- Casa ---------- */
 function show(m){mode=m;callar();$('let').hidden=true;$('map').hidden=m!=='map';$('play').hidden=m==='map';$('ctl').hidden=$('ex').hidden=$('state').hidden=m!=='home';$('hud').hidden=m!=='park';$('enc').hidden=$('bO').hidden=$('bD').hidden=true;keys.l=keys.r=false;if(m==='map')drawMap()}
@@ -851,7 +864,7 @@ function hop(h){if(h>0&&G.y===0){G.vy=Math.sqrt(2*1500*(h*.8+10));sfx.jump()}}
 function trick(t){
   if(!G||G.win||G.lockT>0||G.cd>0)return;
   if(t==='manada'){if(G.vis)return sayD('Primero la visita.');const f=friends().filter(l=>l!==L);if(!f.length)return sayD('Todavía no tengo amigos afuera. ¡Soy el primero!');if(G.man)return sayD('La manada ya vino en esta casa.');
-    if(L.id==='marta'&&f.length<3)return sayD('Con tan poquitos no se va a animar.');
+    if((L.base||L.id)==='marta'&&f.length<3)return sayD('Con tan poquitos no se va a animar.');
     G.man=true;G.manT=5;sfx.howl();sayD('¡Auuuu! ¡Llegó la manada!');if(!attempt('trick','manada')){G.pat=clamp(G.pat+35,0,100);sayO('¡Ay, mirá todos los amiguitos en la ventana!');ui()}return}
   G.mood=t;G.moodT=1.3;G.cd=2.5;
   if(t==='ladrar')sfx.bark();else tone(600,900,.2,'sine',.08);
@@ -887,7 +900,7 @@ function home(dt){
   c.save();c.translate((-g.cam+sx)*s,ty);c.scale(s,s);
   wallpaper(c,L);
   // ventana y paloma
-  rr(c,382,60,176,246,8,'#fff');rr(c,392,70,156,226,3,'#8fd6f2');c.save();c.beginPath();c.rect(392,70,156,226);c.clip();c.translate(392,0);if(deNoche(L)){rr(c,0,60,170,240,0,'#232a63');for(let i=0;i<16;i++)el(c,(i*47)%156,76+(i*31)%110,1.6,1.6,'#fff');el(c,120,110,20,20,'#fff3c4');el(c,128,105,17,17,'#232a63');city(c,160,296,'#3b3f86',L.id.length+2,60,130,'#ffd98a')}else{el(c,120,110,22,22,'#ffe26b');city(c,160,296,'#b9e3f3',L.id.length+2,60,130)}if(L.id==='caro'||L.id==='marta')jaca(c,40,310,.8);else if(L.id==='tito')for(let i=0;i<4;i++)rr(c,i*42,220-i%2*20,40,90,0,['#e0352b','#2ba6c9','#ffcf24','#3f9a4b'][i]);else if(!deNoche(L))obelisco(c,50,300,150);
+  rr(c,382,60,176,246,8,'#fff');rr(c,392,70,156,226,3,'#8fd6f2');c.save();c.beginPath();c.rect(392,70,156,226);c.clip();c.translate(392,0);if(deNoche(L)){rr(c,0,60,170,240,0,'#232a63');for(let i=0;i<16;i++)el(c,(i*47)%156,76+(i*31)%110,1.6,1.6,'#fff');el(c,120,110,20,20,'#fff3c4');el(c,128,105,17,17,'#232a63');city(c,160,296,'#3b3f86',L.id.length+2,60,130,'#ffd98a')}else{el(c,120,110,22,22,'#ffe26b');city(c,160,296,'#b9e3f3',L.id.length+2,60,130)}const hid=L.base||L.id;if(hid==='caro'||hid==='marta')jaca(c,40,310,.8);else if(hid==='tito')for(let i=0;i<4;i++)rr(c,i*42,220-i%2*20,40,90,0,['#e0352b','#2ba6c9','#ffcf24','#3f9a4b'][i]);else if(!deNoche(L))obelisco(c,50,300,150);
   if(g.manT>0)friends().filter(l=>l!==L).slice(0,4).forEach((l,i)=>dog(c,18+i*38,300-Math.abs(Math.sin(T*8+i))*14,.5,1,l.dog,{t:T+i,mood:'ladrar',air:1}));c.restore();
   rr(c,467,70,6,226,0,'#fff');rr(c,392,170,156,6,0,'#fff');rr(c,372,300,196,14,4,'#fff');rr(c,372,310,196,5,2,'#0002');pigeon(c,526,298,1.15,T);
   pa(c,'M400 300H545L720 440H480Z','#fff2');
@@ -913,7 +926,7 @@ const bone=on=>`<svg viewBox="0 0 60 40" aria-hidden="true"><path d="M14 15a8 8 
 function winHome(){
   const l=L,st=G.retos?1:G.pat>=60?3:2;S.park=parkOf(l);S.done[l.id]=Math.max(S.done[l.id]||0,st);save();sfx.win();G=null;mode='idle';
   const k=PK.find(k=>k.id===parkOf(l)),n=pack(k.id).length,ya=n>=MIN;
-  card(`<canvas aria-hidden="true"></canvas><h2>¡${l.own.n} agarró la correa!</h2><div aria-label="${st} de 3 huesitos">${[1,2,3].map(i=>bone(i<=st)).join('')}</div><p>${st===3?'Impecable: ni se dio cuenta de que la convencieron.'.replace('la conv',(l.own.m||['tito','ruben','nico'].includes(l.id))?'lo conv':'la conv'):st===2?'Salió, aunque refunfuñando un poco.':'Costó una visita a la cucha, pero salió.'} ${ya?`¡Ya son ${n}! Pueden salir a ${k.n}.`:`Van ${n} de ${MIN} para ir a ${k.n}.`}</p><div class="row">${ya?'<button class="main" data-a="p">¡Al parque!</button>':''}<button class="${ya?'alt':'main'}" data-a="n">Buscar a otro amigo</button><button class="alt" data-a="r">Repetir</button></div>`,{p:()=>startPark(k.id),n:()=>{show('map');document.querySelector(`[data-l=${l.id}]`).scrollIntoView({block:'center'})},r:()=>startHome(l)},(c,w,h)=>{rr(c,0,0,w,h,0,'#8fd6f2');rr(c,0,h-30,w,30,0,'#b7aecb');jaca(c,w*.85,h-26,.9);jaca(c,w*.12,h-26,.8);person(c,w*.6,h-10,.66,l.own,{p:'gol'},{stand:1,t:.2});dog(c,w*.34,h-10,1,1,l.dog,{t:1,happy:1})})}
+  card(`<canvas aria-hidden="true"></canvas><h2>¡${l.own.n} agarró la correa!</h2><div aria-label="${st} de 3 huesitos">${[1,2,3].map(i=>bone(i<=st)).join('')}</div><p>${st===3?'Impecable: ni se dio cuenta de que la convencieron.'.replace('la conv',(l.own.m||['tito','ruben','nico'].includes(l.base||l.id))?'lo conv':'la conv'):st===2?'Salió, aunque refunfuñando un poco.':'Costó una visita a la cucha, pero salió.'} ${ya?`¡Ya son ${n}! Pueden salir a ${k.n}.`:`Van ${n} de ${MIN} para ir a ${k.n}.`}</p><div class="row">${ya?'<button class="main" data-a="p">¡Al parque!</button>':''}<button class="${ya?'alt':'main'}" data-a="n">Buscar a otro amigo</button><button class="alt" data-a="r">Repetir</button></div>`,{p:()=>startPark(k.id),n:()=>{show('map');document.querySelector(`[data-l=${l.id}]`).scrollIntoView({block:'center'})},r:()=>startHome(l)},(c,w,h)=>{rr(c,0,0,w,h,0,'#8fd6f2');rr(c,0,h-30,w,30,0,'#b7aecb');jaca(c,w*.85,h-26,.9);jaca(c,w*.12,h-26,.8);person(c,w*.6,h-10,.66,l.own,{p:'gol'},{stand:1,t:.2});dog(c,w*.34,h-10,1,1,l.dog,{t:1,happy:1})})}
 
 /* ---------- Parque ---------- */
 function nocheBg(c,vw,K,X){const g=440,rep=(sz,f,fn)=>{const o=X*f,a=Math.floor(o/sz);for(let i=a-1;i<=a+Math.ceil(vw/sz)+1;i++)fn(i*sz-o,i)};
@@ -978,7 +991,7 @@ function park(dt){
   if(p.end&&!p.shown&&(p.end+=dt)>2.6){p.shown=1;card(`<h2>¡Misión cumplida!</h2><p>${p.D.map(l=>l.dog.n).join(', ').replace(/, ([^,]*)$/,' y $1')} pasearon juntos, y los dueños ya armaron grupo para repetir el domingo.</p><p><b>${p.pts} puntos</b>${p.nb?', tu mejor paseo hasta ahora.':`. Tu mejor marca es ${S.bests[p.K.id]}.`}</p><div class="row"><button class="main" data-a="o">Otra vuelta</button><button class="alt" data-a="m">Volver a los barrios</button><button class="alt" data-a="z">Jugar de nuevo</button></div>`,{o:()=>startPark(p.K.id),m:()=>show('map'),z:()=>{show('map');askReset()}})}
   // dibujo
   c.save();c.scale(s,s);const X=p.x;parkBg(c,vw,p.K,X);
-  if(left<2.5){const ox=Math.max(0,(300+left*150))**2/300;p.D.forEach((l,i)=>{const px=lead+70+i*Math.min(90,(vw-lead-60)/(N-.5))+ox;person(c,vw<700?30+i*(vw-60)/(N-1)+ox:px,g-4-(vw<700?16:0),vw<700?.55:.68,l.own,{p:'gol'},{stand:1,t:T+i*.3})})}
+  if(left<2.5){const ox=Math.max(0,(300+left*150))**2/300;const O=p.D.filter((l,i)=>p.D.findIndex(x=>x.own===l.own)===i),nO=Math.max(2,O.length);O.forEach((l,i)=>{const px=lead+70+i*Math.min(90,(vw-lead-60)/(nO-.5))+ox;person(c,vw<700?30+i*(vw-60)/(nO-1)+ox:px,g-4-(vw<700?16:0),vw<700?.55:.68,l.own,{p:'gol'},{stand:1,t:T+i*.3})})}
   for(const o of p.th){const x=o.x-X;if(x<-90||x>vw+90)continue;
     if(o.k==='charco'){el(c,x,g+6,46,10,'#4b94c4');el(c,x-10,g+4,20,3,'#a9dcf2')}
     else if(o.k==='palomas'){if(o.off){pigeon(c,x+(p.t%1)*60,g-60,1,T*4)}else{pigeon(c,x-16,g+4,.95,T);pigeon(c,x+18,g+8,.95,T+1)}}
@@ -1019,7 +1032,7 @@ $('stage').onpointerdown=e=>{
 $('enc').onpointerdown=e=>e.stopPropagation();$('enc').onclick=e=>{const b=e.target.closest('[data-e]');if(b){responder(b.dataset.e);b.blur()}};
 addEventListener('pointerup',()=>{if(P)P.hold=false});
 addEventListener('keydown',e=>{
-  if(CR&&e.key==='Escape')return cierra();
+  if(CR&&e.key==='Escape'&&$('card').hidden)return cierra();
   if(!$('card').hidden||mode==='map'||mode==='idle')return;const k=e.key.toLowerCase(),btn=document.activeElement?.tagName==='BUTTON';
   if(k==='escape')return $('back').click();
   if(mode==='park'){if(P&&P.enc){const t={1:'ojitos',2:'ladrar',3:'baile'}[k];if(t){e.preventDefault();responder(t)}return}if((k===' '&&!btn)||k==='arrowup'||k==='w'){e.preventDefault();if(!e.repeat)jump()}return}
@@ -1037,7 +1050,7 @@ function loop(n){const dt=Math.min(.04,(n-prev)/1000);prev=n;requestAnimationFra
   if(CR){T+=dt;previa()}
   else if(mode==='map'){T+=dt;if(scrollY<500)hero()}
   else if($('card').hidden){T+=dt;if(mode==='home'&&G)home(dt);else if(mode==='park'&&P)park(dt)}}
-const start=d=>{load(d);sndUi();show('map');if(d?.dr&&LV.some(l=>l.id===d.dr.home))taller('',{...limpia(d.dr),home:d.dr.home,de:S.mios[d.dr.de]?d.dr.de:''});requestAnimationFrame(loop)};
+const start=d=>{load(d);sndUi();show('map');if(d?.dr&&BASE.some(l=>l.id===d.dr.home))taller(S.mios.some(m=>m.id===d.dr.de)?d.dr.de:'','',{...limpia(d.dr),home:d.dr.home});requestAnimationFrame(loop)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S,dr:CR}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
