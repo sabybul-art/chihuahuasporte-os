@@ -10,6 +10,10 @@ Un juego de navegador sobre veinte chihuahuas de Buenos Aires que quieren pasear
 - Elegí el parque arriba de todo. Con cuatro chihuahuas del grupo se abre: Parque Centenario, Bosques de Palermo o Parque Avellaneda.
 - Parque Avellaneda es de noche y más difícil: se corre más rápido, caen visitas en las casas y aparecen personajes en el paseo. Cada uno pide un truco, y lo que dice es la pista.
 
+## Creá tu chihuahua
+
+El botón **Crear mi chihuahua** abre un taller para elegir nombre, dueño, pelaje, manchas, ojos, orejas, ropa y accesorios. El nuevo vive en la casa del dueño elegido y sale a pasear con esa manada.
+
 ## Controles
 
 | Acción | Teclado | Celular o mouse |
@@ -18,6 +22,10 @@ Un juego de navegador sobre veinte chihuahuas de Buenos Aires que quieren pasear
 | Usar, agarrar o dar | E | Botón amarillo, o tocar de nuevo el objeto |
 | Trucos | 1 a 4 | Botones de abajo |
 | Saltar | Espacio | Tocar la pantalla (en el parque) |
+
+## Música
+
+Cada paseo tiene su canción de celebración, con melodía y letra originales, generada en el navegador. Se apaga con el botón **Música**.
 
 ## Cómo correrlo
 

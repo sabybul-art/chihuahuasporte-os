@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Chihuahuas porteños</title>
-<meta name="claude:search" content="Juego en español sobre veinte chihuahuas de Buenos Aires. En cada barrio manejás a un perrito y desarmás las tres excusas de su dueño para que lo saque a pasear, con timing, objetos y trucos. Con cuatro convencidos, la manada corre por el parque elegido: Centenario, Bosques de Palermo o Avellaneda de noche, más difícil y con personajes que aparecen y piden una reacción. Juego de aventura y puzzles con minijuego de saltos, ilustrado con jacarandás y fachadas porteñas.">
+<meta name="claude:search" content="Juego en español sobre veinte chihuahuas de Buenos Aires. En cada barrio manejás a un perrito y desarmás las tres excusas de su dueño para que lo saque a pasear, con timing, objetos y trucos. Con cuatro convencidos, la manada corre por el parque elegido: Centenario, Bosques de Palermo o Avellaneda de noche, más difícil y con personajes que aparecen. También se puede crear un chihuahua propio con nombre, colores, ropa y accesorios. Juego de aventura y puzzles con minijuego de saltos, ilustrado con jacarandás y fachadas porteñas.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Asap:wght@400;600;700&family=Chango&display=swap">
 <style>
@@ -42,7 +42,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 #tabs span{font-weight:400;font-size:14px;margin-top:3px}
 @media(max-width:620px){#tabs{gap:8px}#tabs b{font-size:14px}#tabs span{font-size:13px}}
 .gate.ave{background:#3b3277}
-#reset{margin-top:12px;background:#fff;padding:0 16px}
+#acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}#reset{background:#fff;padding:0 16px}
 .zona{max-width:1180px;margin:auto;padding:26px 16px 28px;color:#fff}
 .zona h2{font-size:24px;margin-bottom:14px}
 .cards{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
@@ -53,6 +53,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 .card canvas{width:100%;aspect-ratio:32/22;height:auto}
 .card div{padding:10px 12px 12px}
 .card b{display:block;font-size:18px}
+.card em{font:600 13px Asap,sans-serif;background:var(--sun);border-radius:8px;padding:2px 8px;vertical-align:2px}
 .card span{display:block;font-weight:400;font-size:14px;margin-top:3px}
 .card i{display:inline-block;font-style:normal;font-size:13px;margin-top:7px;padding:3px 9px;border-radius:9px;background:#e9e0fa}
 .card.ok i{background:#c9f0b8}
@@ -69,7 +70,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
   <section id="hero">
     <canvas id="cHero" aria-hidden="true"></canvas>
     <button id="snd" aria-pressed="true">Sonido: sí</button>
-    <header><h1>Chihuahuas porteños</h1><p>Veinte chihuahuas, tres parques y un problema: los dueños. Elegí un parque y convencé a cuatro.</p><div id="tabs" role="group" aria-label="Elegí el parque"></div><button id="reset" hidden>Jugar de nuevo</button></header>
+    <header><h1>Chihuahuas porteños</h1><p>Veinte chihuahuas, tres parques y un problema: los dueños. Elegí un parque y convencé a cuatro.</p><div id="tabs" role="group" aria-label="Elegí el parque"></div><div id="acc"><button id="crear" class="main">Crear mi chihuahua</button><button id="reset" hidden>Jugar de nuevo</button></div></header>
   </section>
   <div id="zonas"></div>
 </main>
@@ -93,6 +94,8 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
 #state.eye{background:var(--red)}
 #state .bar{height:5px;margin-top:5px;background:#fff4}#state .bar i{background:#fff}
 #hud{position:absolute;right:12px;top:10px;background:#fff;border-radius:12px;padding:8px 14px;font-weight:700;pointer-events:none}
+#let{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:var(--red);color:#fff;font-weight:700;font-size:17px;line-height:1.25;text-align:center;border-radius:14px;padding:9px 16px;pointer-events:none}
+#mus{background:#e9e0fa;padding:0 12px;font-size:14px}
 #enc{position:absolute;left:50%;top:58px;transform:translateX(-50%);width:min(480px,calc(100% - 20px));background:var(--ink);color:#fff;border-radius:18px;padding:12px;z-index:2}
 #enc .bar{margin:8px 0 10px;background:#fff4}#enc .bar i{background:var(--sun)}
 #enc>div:last-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -118,6 +121,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
   <div id="stage"><canvas id="cv" role="img" aria-label="Escena del juego"></canvas>
     <div id="state"><span id="stN"></span><div class="bar"><i id="stB"></i></div></div>
     <div id="hud" hidden></div>
+    <p id="let" aria-hidden="true" hidden></p>
     <div id="enc" hidden><b id="enN"></b><div class="bar"><i id="enB"></i></div><div><button data-e="ojitos">Ojitos</button><button data-e="ladrar">Ladrar</button><button data-e="baile">Bailecito</button></div></div>
     <div class="bub" id="bO" role="status" hidden></div><div class="bub" id="bD" role="status" hidden></div>
   </div>
@@ -127,6 +131,30 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
     <button class="t" data-t="ojitos">Ojitos</button><button class="t" data-t="ladrar">Ladrar</button><button class="t" data-t="baile">Bailecito</button><button class="t" data-t="manada">Manada</button>
   </div>
 </div>
+<style>
+#crea{position:fixed;inset:0;background:#fff;overflow:auto;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+#pv{position:sticky;top:0;height:100vh;height:100dvh}
+#pv canvas{width:100%;height:100%}
+#crea form{padding:22px max(18px,3vw) 0;display:grid;gap:20px;align-content:start}
+#crea h2{font-size:30px}
+#crea fieldset{border:0;margin:0;padding:0}
+#crea legend,#crea label{font-weight:700;font-size:17px;padding:0;margin-bottom:8px;display:block}
+.ops{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ops+.ops{margin-top:10px}
+.ops button{background:#eee7fb;padding:0 14px;font-size:15px;font-weight:600}
+.ops button[aria-pressed=true]{background:var(--ink);color:#fff}
+.ops .sw{width:44px;padding:0;border-radius:50%;border:2px solid #b9aed0}
+.ops .sw[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+.ops input[type=color]{width:52px;height:44px;border:2px solid #b9aed0;border-radius:14px;padding:4px;background:#fff;cursor:pointer}
+.ops small{font-size:14px}
+#crN,#crH{font:600 17px Asap,system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid #8d80a8;border-radius:14px;min-height:48px;padding:0 14px;flex:1 1 200px}
+#crN:focus-visible,#crH:focus-visible,.ops input:focus-visible{outline:4px solid var(--sun)}
+#crT{font-size:15px;margin-top:8px}
+#crE{color:#b3201a;font-weight:700}
+#crea .fin{position:sticky;bottom:0;background:#fff;border-top:2px solid #e4dcf3;padding:12px 0 16px;display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:760px){#crea{display:block}#pv{height:36vh;height:36dvh;min-height:210px;z-index:1}}
+</style>
+<div id="crea" role="dialog" aria-modal="true" aria-label="Crear mi chihuahua" hidden><div id="pv"><canvas id="cPv" role="img" aria-label="Vista previa del chihuahua y su dueño"></canvas></div><form id="crF" novalidate></form></div>
 <div id="card" role="dialog" aria-modal="true" hidden><div></div></div>
 
 <script>
@@ -382,10 +410,34 @@ const deNoche=l=>l.p==='ave',TR={ojitos:'Ojitos',ladrar:'Ladrar',baile:'Bailecit
 const MIN=4,parkOf=l=>l.p||'cen',pack=k=>LV.filter(l=>parkOf(l)===k&&S.done[l.id]);
 const IT={tarjeta:'la tarjeta',caballo:'el caballo',repasador:'el repasador',tornillo:'el tornillo',zapas:'las zapatillas',anotador:'el anotador',figurita:'la figurita',candado:'el candado',silbato:'el silbato',anteojos:'los anteojos',mono:'el moño',baston:'el bastón',diario:'el diario',lentes:'los lentes',correa:'la correa',medialuna:'la medialuna',perfume:'el perfume',gorra:'la gorra',flor:'la rosa',buzo:'el buzo',celu:'el celu',celu2:'el celu cargado',bufanda:'la bufanda',paraguas:'el paraguas'};
 
+/* ---------- Taller: chihuahuas creados ---------- */
+const COL=[['#e0352b','Rojo'],['#ff8a3d','Naranja'],['#ffd23f','Amarillo'],['#3f9a4b','Verde'],['#5cc4ea','Celeste'],['#2f6fd0','Azul'],['#7a55c4','Violeta'],['#ff5fa2','Rosa'],['#ffffff','Blanco'],['#25222b','Negro']];
+const OP={
+ c:[['#d99a5b','Canela'],['#f3dcae','Crema'],['#f7f0e6','Blanco'],['#7b4a2f','Chocolate'],['#33292b','Negro'],['#8d93a8','Gris azulado'],['#b5522e','Colorado'],['#ff9ecb','Rosa chicle'],['#7fd3e6','Celeste cielo'],['#a98be0','Lila jacarandá']],
+ b:[['#ffffff','Blanco'],['#fbe3c2','Crema'],['#d08a4a','Fuego'],['#a86a45','Marrón'],['#dfe3ee','Gris claro'],['#33292b','Negro'],['#ffd3e4','Rosa claro']],
+ m:[['','Sin manchas'],['#ffffff','Blancas'],['#8a4b2a','Marrones'],['#2f2b36','Negras'],['#e0a050','Doradas'],['#7d8296','Grises']],
+ o:[['','Negros'],['#7a4524','Marrones'],['#e0a020','Miel'],['#4caf6a','Verdes'],['#58b8ee','Celestes'],['dos','Uno de cada color']],
+ e:[['0','Paradas'],['1','Caídas'],['2','Una y una']],p:[['0','Corto'],['1','Largo']],
+ cab:[['','Nada'],['sombrero','Sombrero'],['boina','Boina'],['gorra','Gorra'],['corona','Corona'],['vincha','Vincha'],['flor','Flor'],['lentes','Lentes de sol'],['gafas','Antiparras'],['chef','Gorro de chef']],
+ cue:[['','Nada'],['pañuelo','Pañuelo'],['chapita','Collar con chapita'],['bufanda','Bufanda'],['mono','Moño'],['corbata','Corbata'],['perlas','Perlas']],
+ ropa:[['','Nada'],['pulover','Pulóver a rayas'],['camiseta','Camiseta'],['campera','Campera'],['piloto','Piloto'],['capa','Capa'],['tutu','Tutú']]};
+const NOM=['Pipa','Mango','Lola','Chispa','Roque','Mora','Pancho','Tita','Coco','Alfajor','Nube','Milanga'];
+const uno=a=>a[Math.random()*a.length|0],esCol=v=>/^#[0-9a-f]{6}$/i.test(v);
+const limpiaNom=v=>String(v||'').replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
+function limpia(d){const x={n:limpiaNom(d.n)};for(const k of['c','b'])x[k]=esCol(d[k])?d[k]:OP[k][0][0];x.m=esCol(d.m)?d.m:'';x.o=d.o==='dos'||esCol(d.o)?d.o:'';
+  for(const k of['e','p','cab','cue','ropa'])x[k]=OP[k].some(o=>o[0]===String(d[k]))?String(d[k]):OP[k][0][0];
+  for(const k of['cabC','cueC','ropaC'])x[k]=esCol(d[k])?d[k]:COL[0][0];return x}
+function perro(d){const w={};for(const k of['ropa','cue','cab'])if(d[k])w[d[k]]=d[k+'C'];return{n:d.n,c:d.c,b:d.b,m:d.m||0,o:d.o,e:+d.e,p:+d.p,w}}
+for(const l of LV)l.dog0=l.dog;
+const viste=()=>{for(const l of LV)l.dog=S.mios[l.id]?perro(S.mios[l.id]):l.dog0};
+/* los diálogos nombran al perrito original: si vive otro en la casa, cambia el nombre */
+const conNom=t=>L&&S.mios[L.id]?t.split(L.dog0.n).join(L.dog.n):t;
+
 /* ---------- Guardado ---------- */
-let S={park:'cen',done:{},bests:{},snd:true};
-const load=d=>{if(d&&d.done)S={park:d.park||'cen',done:d.done,bests:d.bests||(d.best?{cen:d.best}:{}),snd:d.snd!==false}};
+let S={park:'cen',mios:{},done:{},bests:{},snd:true};
+const load=d=>{const mios={};for(const l of LV)if(d&&d.mios&&d.mios[l.id])mios[l.id]=limpia(d.mios[l.id]);if(d&&d.done)S={mios,park:d.park||'cen',done:d.done,bests:d.bests||(d.best?{cen:d.best}:{}),snd:d.snd!==false};viste()};
 try{load(JSON.parse(localStorage.getItem('chihuahuas')))}catch(e){}
+viste();
 const save=()=>{try{localStorage.setItem('chihuahuas',JSON.stringify(S))}catch(e){}};
 const friends=()=>LV.filter(l=>S.done[l.id]);
 
@@ -395,6 +447,32 @@ function tone(f,f2,d,type='square',v=.06,w=0){if(!S.snd)return;try{AC=AC||new (w
   const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+w;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
 const sfx={bark(){tone(900,420,.09,'sawtooth');tone(950,400,.1,'sawtooth',.06,.14)},ok(){[523,659,784].forEach((f,i)=>tone(f,f,.16,'triangle',.12,i*.09))},bad(){tone(220,110,.28,'square',.05)},jump(){tone(380,720,.12,'triangle',.09)},pick(){tone(700,1050,.09,'triangle',.1)},win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,f,.2,'triangle',.12,i*.12))},howl(){for(let i=0;i<3;i++)tone(420+i*90,820+i*90,.7,'sine',.06,i*.12)}};
 
+/* ---------- Canción de la manada (melodía y letra originales) ----------
+   64 corcheas: melodía en notas MIDI, acordes cada media vuelta de compás */
+const MEL=[67,0,72,72,74,0,76,0, 76,0,74,72,74,0,0,0, 77,0,76,74,76,0,72,0, 74,0,72,71,72,0,0,0,
+           76,0,79,79,81,0,79,0, 77,0,76,77,79,0,0,0, 81,0,79,77,76,0,74,0, 71,0,74,0,72,0,-1,-1],
+ ACO=['C','C','G','G','F','C','G','C','C','F','F','G','F','C','G','C'],TRI={C:[60,64,67],F:[60,65,69],G:[59,62,67]},BAJ={C:36,F:41,G:43},
+ LETRA=['¡Salió la manada, se abrió el portón!','¡Moviendo la cola, que empiece la función!','¡Que toque el bombo, que suene el ladrido!','¡Hoy vamos al parque con todos los amigos!',
+        '¡Chau a la siesta, adiós al sillón!','¡Orejas al viento, huesito en el bolsón!','¡Saltemos los charcos, juntemos las patas!','¡Si falta un amigo, la manada lo aguarda!'];
+let MU=null;
+function musica(noche){callar();if(!S.snd)return;tone(1,1,.01,'sine',.0001);if(!AC)return;
+  const g=AC.createGain(),n=AC.sampleRate*.06|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  g.gain.value=.8;g.connect(AC.destination);MU={g,b,i:0,t:AC.currentTime+.12,p:noche?.205:.232,tr:noche?-3:0,lin:-1};MU.h=setInterval(compas,60);compas()}
+function callar(){if(!MU)return;clearInterval(MU.h);try{MU.g.gain.setTargetAtTime(0,AC.currentTime,.08);const g=MU.g;setTimeout(()=>g.disconnect(),600)}catch(e){}MU=null}
+function nota(m,t,d,tipo,v,f2){const o=AC.createOscillator(),g=AC.createGain(),f=m>127?m:440*2**((m+MU.tr-69)/12);o.type=tipo;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(MU.g);o.start(t);o.stop(t+d+.02)}
+function raspa(t,v,hp){const a=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();a.buffer=MU.b;q.type='highpass';q.frequency.value=hp;g.gain.value=v;a.connect(q).connect(g).connect(MU.g);a.start(t)}
+function compas(){if(!MU||AC.state!=='running')return MU&&(MU.t=Math.max(MU.t,AC.currentTime+.1));
+  if(MU.t<AC.currentTime)MU.t=AC.currentTime+.05;
+  while(MU.t<AC.currentTime+.35){const k=MU.i%64,t=MU.t,p=MU.p,e=k%8,a=ACO[k>>2],m=MEL[k];
+    if(m>0){const l=MEL[(k+1)%64]===0?(MEL[(k+2)%64]===0?3.2:1.8):.95;nota(m,t,p*l,'square',.035);nota(m+12,t,p*l*.8,'triangle',.05);if(MU.i>=64)nota(m-12,t,p*l*.8,'triangle',.02)}
+    if(m<0){nota(900,t,.09,'sawtooth',.06,420)}
+    if(e===0||e===4)nota(BAJ[a],t,p*1.7,'triangle',.2);if(e===3||e===7)nota(BAJ[a]+7,t,p*.9,'triangle',.14);
+    if(e%4===2)for(const c of TRI[a])nota(c,t,p*.7,'sawtooth',.016);
+    if(e===0||e===4)nota(150,t,.13,'sine',.22,48);
+    raspa(t,e%2?.05:.1,5200);if(e%4===2)raspa(t+p*.5,.06,5200);if(e===2||e===6)raspa(t,.13,1800);
+    MU.i++;MU.t+=p}}
+
 /* ---------- Dibujo ---------- */
 const rr=(c,x,y,w,h,r,f)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
 const el=(c,x,y,a,b,f,o=0)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,o,0,TAU);c.fill()};
@@ -402,46 +480,64 @@ const pa=(c,d,f)=>{c.fillStyle=f;c.fill(new Path2D(d))};
 const li=(c,d,s,w=4)=>{c.strokeStyle=s;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.stroke(new Path2D(d))};
 
 function dog(c,x,y,s,dir,D,o={}){
-  const t=o.t||0,run=o.run,q=o.sil,C=q||D.c,B=q||D.b,K=q||'#241a2e';
+  const W=D.w||(D.acc?{[D.acc]:D.a}:{}),t=o.t||0,run=o.run,q=o.sil,C=q||D.c,B=q||D.b,K=q||'#241a2e';
   c.save();c.translate(x,y);c.scale(s*dir,s);
   if(!o.air)el(c,0,1,44,6,'#0002');
   if(o.mood==='baile'){c.translate(0,-Math.abs(Math.sin(t*10))*14);c.rotate(Math.sin(t*10)*.22)}
   const br=Math.sin(t*3)*1.2,w=Math.sin(t*(run?22:o.happy?18:7))*9;
   li(c,`M-32 -42Q-52 -52 ${-50+w} -74`,C,8);
+  if(D.p)li(c,`M-46 -54Q-54 -62 ${-50+w} -76`,B,17);
   const leg=(lx,p,f)=>{const a=run?Math.sin(t*20+p)*13:0;li(c,`M${lx} -28L${lx+a*.5} -14L${lx+a} -3`,f,8)};
   leg(-22,0,B);leg(20,3.1,B);
   el(c,-4,-38+br*.4,35,18,C);
   if(D.m&&!q){el(c,-16,-46,13,8,D.m===1?'#2f2b36':D.m,-.2)}
-  if(D.acc==='pulover'&&!q){c.save();c.beginPath();c.ellipse(-4,-38,36,19.5,0,0,TAU);c.clip();for(let i=-6;i<6;i++)rr(c,i*8,-60,5,45,0,D.a);rr(c,-46,-60,90,4,0,'#fff');c.restore()}
-  if(D.acc==='capa'&&!q)pa(c,`M14 -56Q-20 -60 ${-54-w} ${-40+w*.6}L${-44-w} -20Q-14 -34 16 -40Z`,D.a);
+  if(W.pulover&&!q){c.save();c.beginPath();c.ellipse(-4,-38,36,19.5,0,0,TAU);c.clip();for(let i=-6;i<6;i++)rr(c,i*8,-60,5,45,0,W.pulover);rr(c,-46,-60,90,4,0,'#fff');c.restore()}
+  const ropa=(f,fn)=>{c.save();c.beginPath();c.ellipse(-4,-38,36.5,20,0,0,TAU);c.clip();rr(c,-46,-62,90,48,0,f);fn&&fn();c.restore()};
+  if(!q){
+    if(W.camiseta)ropa(W.camiseta,()=>{for(let i=-3;i<4;i++)rr(c,i*14-4,-62,7,48,0,'#fff')});
+    if(W.piloto){ropa(W.piloto,()=>{rr(c,-46,-24,90,4,0,'#0002');for(let i=0;i<3;i++)el(c,-22+i*15,-42,2.8,2.8,'#fff')});el(c,8,-56,15,9,W.piloto,.4)}
+    if(W.campera){ropa(W.campera,()=>{li(c,'M-10 -60V-16','#0003',3);rr(c,-30,-44,15,12,2,'#0002');rr(c,-46,-24,90,6,0,'#0003');li(c,'M-30 -44H-15','#ffd98a',2)});li(c,'M6 -56L20 -46','#fff',7)}
+    if(W.tutu)for(let i=0;i<7;i++)el(c,-38+i*9,-27+(i%2)*5,11,9,i%2?W.tutu:'#ffffffcc');
+  }
+  if(W.capa&&!q)pa(c,`M14 -56Q-20 -60 ${-54-w} ${-40+w*.6}L${-44-w} -20Q-14 -34 16 -40Z`,W.capa);
   el(c,16,-38,16,17,B);
   leg(-14,3.1,C);leg(13,0,C);
   c.save();c.translate(0,br);
   li(c,'M18 -48L26 -62',C,20);
-  pa(c,'M10 -78Q-16 -96 -12 -128Q16 -120 28 -88Z',C);pa(c,'M10 -84Q-6 -98 -5 -118Q12 -110 21 -90Z',q||'#f5a8a0');
-  pa(c,'M36 -90Q48 -124 74 -124Q76 -94 52 -76Z',C);pa(c,'M43 -90Q52 -112 67 -115Q67 -96 52 -82Z',q||'#f5a8a0');
+  const pink=q||'#f5a8a0',e1=D.e===1||D.e===2,e2=D.e===1;
+  if(e1)pa(c,'M10 -78Q-8 -104 -24 -88Q-34 -70 -20 -52Q-2 -62 24 -88Z',C),pa(c,'M2 -82Q-10 -94 -20 -83Q-26 -70 -18 -61Q-6 -68 6 -80Z',pink);
+  else pa(c,'M10 -78Q-16 -96 -12 -128Q16 -120 28 -88Z',C),pa(c,'M10 -84Q-6 -98 -5 -118Q12 -110 21 -90Z',pink);
+  if(e2)pa(c,'M38 -90Q64 -108 80 -88Q88 -70 74 -52Q58 -62 50 -76Z',C),pa(c,'M56 -86Q68 -96 76 -83Q81 -70 74 -61Q64 -68 56 -80Z',pink);
+  else pa(c,'M36 -90Q48 -124 74 -124Q76 -94 52 -76Z',C),pa(c,'M43 -90Q52 -112 67 -115Q67 -96 52 -82Z',pink);
+  if(D.p&&!q){pa(c,'M12 -62L0 -50L9 -50L2 -38L16 -42L20 -28L28 -42L40 -36L38 -50Z',B);li(c,e1?'M-20 -56l-4 10M-13 -58l-2 10':'M-8 -100l-9 5M-5 -92l-9 6M0 -85l-8 7',C,6);li(c,e2?'M73 -56l4 10M66 -59l2 10':'M72 -100l8 5M68 -91l8 6M60 -84l8 6',C,6)}
   el(c,31,-73,27,24,C);
   if(!q){
     pa(c,'M31 -96Q24 -80 30 -62L38 -62Q42 -82 31 -96Z',D.b);
     if(D.m)el(c,19,-76,13,15,D.m===1?'#2f2b36':D.m,.3);
     el(c,39,-60,14,10,D.b);
     const big=o.mood==='ojitos'?1.3:1,cl=(t%4)<.12||o.sleep;
-    for(const ex of[20,49]){if(cl)li(c,`M${ex-6} -73q6 5 12 0`,K,3);else{el(c,ex,-74,8.5*big,9.5*big,K);el(c,ex+2.5,-78,3.2*big,3.6*big,'#fff');el(c,ex-3,-70,1.6*big,1.8*big,'#fff')}}
+    for(const ex of[20,49]){if(cl)li(c,`M${ex-6} -73q6 5 12 0`,K,3);else{el(c,ex,-74,8.5*big,9.5*big,K);if(D.o){const f=D.o==='dos'?(ex<30?'#6b3f22':'#58b8ee'):D.o;el(c,ex,-74,6.8*big,7.6*big,f);el(c,ex,-74,3.8*big,4.4*big,K)}el(c,ex+2.5,-78,3.2*big,3.6*big,'#fff');el(c,ex-3,-70,1.6*big,1.8*big,'#fff')}}
     el(c,41,-65,4.6,3.4,K);
     if(o.mood==='ladrar'){el(c,41,-54,7,7,'#7a1f33');el(c,41,-51,4,3,'#ff8aa0')}
     else li(c,'M35 -57q3 4 6 0q3 4 6 0',K,2.2);
     el(c,13,-62,5,3,'#ff8a8a66');
-    if(D.acc==='pañuelo'){pa(c,'M8 -52Q22 -40 42 -46L22 -24Z',D.a);li(c,'M8 -52Q22 -42 42 -47',D.a,6)}
-    if(D.acc==='perlas')for(let i=0;i<6;i++){el(c,9+i*6,-49+Math.sin(i/5*Math.PI)*6,4,4,'#c9bfd6');el(c,8.5+i*6,-50+Math.sin(i/5*Math.PI)*6,2.8,2.8,'#fff')}
-    if(D.acc==='sombrero'){el(c,31,-94,33,6,D.a,-.06);rr(c,14,-117,34,22,[10,10,2,2],D.a);rr(c,14,-103,34,6,0,'#c0392b')}
-    if(D.acc==='chef'){rr(c,16,-108,30,16,2,'#fff');el(c,18,-114,11,10,'#fff');el(c,44,-114,11,10,'#fff');el(c,31,-120,13,12,'#fff');rr(c,16,-99,30,5,1,'#d9d4e6')}
-    if(D.acc==='gafas'){li(c,'M6 -92Q30 -100 56 -90','#4a3a33',5);el(c,21,-96,10,8,D.a);el(c,44,-95,10,8,D.a);el(c,18,-98,3,2.5,'#fff');el(c,41,-97,3,2.5,'#fff')}
-    if(D.acc==='vincha')li(c,'M8 -86Q32 -98 55 -83',D.a,8);
-    if(D.acc==='mono'){pa(c,'M22 -44Q4 -58 6 -42T22 -44Q40 -58 38 -42T22 -44Z',D.a);el(c,22,-44,4,5,'#e0a020')}
-    if(D.acc==='gorra'){pa(c,'M8 -92Q8 -116 32 -114T56 -90Z',D.a);pa(c,'M34 -92Q58 -96 70 -84Q52 -84 34 -88Z','#16161f');li(c,'M10 -92Q32 -99 55 -90','#ffd23f',4)}
-    if(D.acc==='corbata'){li(c,'M10 -50Q22 -42 40 -47','#fff',6);pa(c,'M20 -48h9l3 20l-8 8l-8 -8Z',D.a)}
-    if(D.acc==='capa')el(c,20,-48,5,5,'#ffd23f');
-    if(D.acc==='pulover')li(c,'M12 -48Q24 -40 38 -46',D.a,8);
+    if(W.pañuelo){pa(c,'M8 -52Q22 -40 42 -46L22 -24Z',W.pañuelo);li(c,'M8 -52Q22 -42 42 -47',W.pañuelo,6)}
+    if(W.chapita){li(c,'M10 -50Q24 -41 41 -46',W.chapita,6);el(c,24,-37,6.5,6.5,'#ffc83d');el(c,24,-37,2.5,2.5,'#c08a00')}
+    if(W.bufanda){rr(c,8,-50,12,28,4,W.bufanda);rr(c,8,-30,12,4,0,'#fff9');li(c,'M9 -50Q24 -40 41 -47',W.bufanda,12)}
+    if(W.corona){pa(c,'M11 -90L7 -118L20 -105L31 -124L42 -105L55 -118L51 -90Q31 -98 11 -90Z',W.corona);for(const[x,y]of[[7,-119],[31,-125],[55,-119]])el(c,x,y,3.6,3.6,'#fff');el(c,31,-101,4,5,'#e0352b')}
+    if(W.flor){for(let i=0;i<5;i++)el(c,52+Math.cos(i*1.257)*8,-94+Math.sin(i*1.257)*8,6.5,6.5,W.flor);el(c,52,-94,5,5,'#ffd23f')}
+    if(W.lentes){for(const x of[20,49]){el(c,x,-74,12.5,11.5,W.lentes);el(c,x,-74,9.5,8.5,'#1c1530');li(c,`M${x-5} -77l4 -3`,'#fff',2.5)}li(c,'M30 -76H39',W.lentes,4)}
+    if(W.boina){el(c,27,-99,30,11,W.boina,-.16);li(c,'M24 -110l2 -8',W.boina,5);li(c,'M8 -92Q30 -100 54 -92','#0003',4)}
+    if(W.perlas)for(let i=0;i<6;i++){el(c,9+i*6,-49+Math.sin(i/5*Math.PI)*6,4,4,'#c9bfd6');el(c,8.5+i*6,-50+Math.sin(i/5*Math.PI)*6,2.8,2.8,W.perlas)}
+    if(W.sombrero){el(c,31,-94,33,6,W.sombrero,-.06);rr(c,14,-117,34,22,[10,10,2,2],W.sombrero);rr(c,14,-103,34,6,0,W.sombrero==='#e0352b'?'#fff':'#c0392b')}
+    if(W.chef){rr(c,16,-108,30,16,2,W.chef);el(c,18,-114,11,10,W.chef);el(c,44,-114,11,10,W.chef);el(c,31,-120,13,12,W.chef);rr(c,16,-99,30,5,1,'#d9d4e6')}
+    if(W.gafas){li(c,'M6 -92Q30 -100 56 -90','#4a3a33',5);el(c,21,-96,10,8,W.gafas);el(c,44,-95,10,8,W.gafas);el(c,18,-98,3,2.5,'#fff');el(c,41,-97,3,2.5,'#fff')}
+    if(W.vincha)li(c,'M8 -86Q32 -98 55 -83',W.vincha,8);
+    if(W.mono){pa(c,'M22 -44Q4 -58 6 -42T22 -44Q40 -58 38 -42T22 -44Z',W.mono);el(c,22,-44,4,5,'#e0a020')}
+    if(W.gorra){pa(c,'M8 -92Q8 -116 32 -114T56 -90Z',W.gorra);pa(c,'M34 -92Q58 -96 70 -84Q52 -84 34 -88Z','#16161f');li(c,'M10 -92Q32 -99 55 -90','#ffd23f',4)}
+    if(W.corbata){li(c,'M10 -50Q22 -42 40 -47','#fff',6);pa(c,'M20 -48h9l3 20l-8 8l-8 -8Z',W.corbata)}
+    if(W.capa)el(c,20,-48,5,5,'#ffd23f');
+    if(W.pulover)li(c,'M12 -48Q24 -40 38 -46',W.pulover,8);
     if(o.item){c.save();c.translate(50,-40);c.scale(.75,.75);thing(c,o.item,t);c.restore()}
   }
   c.restore();c.restore();
@@ -623,7 +719,7 @@ function drawMap(){
   $('tabs').innerHTML=PK.map(k=>{const n=pack(k.id).length;return `<button id="tab-${k.id}" data-tab="${k.id}" aria-pressed="${S.park===k.id}"><canvas aria-hidden="true" data-k="${k.id}"></canvas><b>${k.n}</b><span>${n<MIN?n+' de '+MIN+' listos':'¡Abierto!'}</span></button>`}).join('');
   const k=PK.find(k=>k.id===S.park)||PK[0],L=LV.filter(l=>parkOf(l)===k.id),n=pack(k.id).length,b=S.bests[k.id],f=MIN-n;
   $('zonas').innerHTML=`<section class="gate ${k.id}"><canvas aria-hidden="true" data-k="${k.id}"></canvas><div><h2>${k.n}</h2><p>${k.txt}</p><p><b>${f>0?`${n?'Ya tenés '+n+'. ':''}${f===1?'Falta 1 chihuahua':'Faltan '+f+' chihuahuas'} para salir.`:`¡Ya son ${n}! ${n<L.length?'Cada amigo extra suma más puntos.':'Está toda la manada.'}`}${b?' Mejor paseo: '+b+' puntos.':''}</b></p><button class="main" data-park="${k.id}" ${f>0?'disabled':''}>Ir al parque</button></div></section>
-    <section class="zona"><h2>¿A quién ayudamos a salir?</h2><div class="cards">${L.map(l=>`<button class="card ${S.done[l.id]?'ok':''} ${lock(l)?'no':''}" data-l="${l.id}"><canvas aria-hidden="true"></canvas><div><b>${l.dog.n}</b><span>${l.barrio}, con ${l.own.n}, ${l.own.job}</span><i>${S.done[l.id]?'¡Convencido! '+S.done[l.id]+' de 3 huesitos':lock(l)?'Necesita '+l.need+' amigos primero':'Quiere salir'}</i></div></button>`).join('')}</div></section>`;
+    <section class="zona"><h2>¿A quién ayudamos a salir?</h2><div class="cards">${L.map(l=>`<button class="card ${S.done[l.id]?'ok':''} ${lock(l)?'no':''}" data-l="${l.id}"><canvas aria-hidden="true"></canvas><div><b>${l.dog.n}${S.mios[l.id]?' <em>tuyo</em>':''}</b><span>${l.barrio}, con ${l.own.n}, ${l.own.job}</span><i>${S.done[l.id]?'¡Convencido! '+S.done[l.id]+' de 3 huesitos':lock(l)?'Necesita '+l.need+' amigos primero':'Quiere salir'}</i></div></button>`).join('')}</div></section>`;
   $('hero').classList.toggle('noche',S.park==='ave');
   $('reset').hidden=!friends().length;
   cardsDraw();
@@ -645,15 +741,57 @@ function hero(){
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;S.park=b.dataset.tab;save();drawMap();$('tab-'+S.park).focus({preventScroll:true})};
 $('zonas').onclick=e=>{const p=e.target.closest('[data-park]');if(p)return startPark(p.dataset.park);const b=e.target.closest('.card');if(!b)return;const l=LV.find(x=>x.id===b.dataset.l);if(lock(l))return card(`<h2>${l.own.n} no sale si no hay grupo</h2><p>Sacá primero a ${l.need} chihuahuas de otros barrios y volvé por ${l.dog.n}.</p><div class="row"><button class="main" data-a="close">Dale</button></div>`);intro(l)};
 
+/* ---------- Taller ---------- */
+let CR=null;
+const azar=()=>{const k=(o,p)=>Math.random()<p?'':uno(OP[o].slice(1))[0];return{n:uno(NOM),c:uno(OP.c)[0],b:uno(OP.b)[0],m:k('m',.5),o:k('o',.3),e:uno(['0','0','1','2']),p:uno(['0','1']),cab:k('cab',.25),cabC:uno(COL)[0],cue:k('cue',.3),cueC:uno(COL)[0],ropa:k('ropa',.3),ropaC:uno(COL)[0]}};
+function taller(home,dr){
+  const libre=LV.filter(l=>!lock(l)&&!S.mios[l.id]);
+  CR=dr||{...(home&&S.mios[home]?S.mios[home]:azar()),home:home||(uno(libre.filter(l=>!S.done[l.id]).length?libre.filter(l=>!S.done[l.id]):LV.filter(l=>!lock(l)))).id,de:home&&S.mios[home]?home:''};
+  const btn=(k,o)=>`<button type="button" data-k="${k}" data-v="${o[0]}">${o[1]}</button>`,
+   sw=(k,o)=>o[0]&&o[0]!=='dos'?`<button type="button" class="sw" data-k="${k}" data-v="${o[0]}" style="background:${o[0]}" aria-label="${o[1]}" title="${o[1]}"></button>`:btn(k,o),
+   cols=(k,a,t)=>`<div class="ops" data-c="${k}">${a.map(o=>sw(k,o)).join('')}<input type="color" id="cr-${k}" data-k="${k}" aria-label="${t}: otro color"><small>Otro color</small></div>`,
+   set=(t,h)=>`<fieldset><legend>${t}</legend>${h}</fieldset>`,chips=k=>`<div class="ops">${OP[k].map(o=>btn(k,o)).join('')}</div>`;
+  $('crF').innerHTML=`<h2>${CR.de?'Cambiale el look':'Creá tu chihuahua'}</h2>
+   <div><label for="crN">Nombre</label><div class="ops"><input id="crN" maxlength="16" autocomplete="off"><button type="button" data-x="azar">Sorprendeme</button></div><p id="crE" role="alert"></p></div>
+   <div><label for="crH">¿Con qué dueño vive?</label><div class="ops"><select id="crH">${PK.map(k=>`<optgroup label="${k.n}">${LV.filter(l=>parkOf(l)===k.id).map(l=>`<option value="${l.id}" ${lock(l)?'disabled':''}>${l.own.n}, ${l.own.job} (${l.barrio})${lock(l)?': necesita '+l.need+' amigos':''}</option>`).join('')}</optgroup>`).join('')}</select><button type="button" data-x="dueno">Al azar</button></div><p id="crT"></p></div>
+   ${set('Pelaje',cols('c',OP.c,'Pelaje'))}${set('Panza y hocico',cols('b',OP.b,'Panza'))}${set('Manchas',cols('m',OP.m,'Manchas'))}
+   ${set('Largo del pelo',chips('p'))}${set('Orejas',chips('e'))}${set('Ojos',cols('o',OP.o,'Ojos'))}
+   ${set('Ropa',chips('ropa')+cols('ropaC',COL,'Ropa'))}${set('En la cabeza',chips('cab')+cols('cabC',COL,'Cabeza'))}${set('En el cuello',chips('cue')+cols('cueC',COL,'Cuello'))}
+   <div class="fin"><button type="submit" class="main" id="crGo"></button>${CR.de?'<button type="button" class="alt" data-x="fuera"></button>':''}<button type="button" class="alt" data-x="cerrar">Cancelar</button></div>`;
+  $('crea').hidden=false;$('crea').scrollTop=0;$('map').inert=true;pinta()}
+function pinta(){
+  const l=LV.find(l=>l.id===CR.home)||LV[0];if(limpiaNom($('crN').value)!==CR.n)$('crN').value=CR.n;$('crH').value=l.id;
+  $('crF').querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(CR[b.dataset.k])===b.dataset.v));
+  $('crF').querySelectorAll('input[type=color]').forEach(i=>{const v=CR[i.dataset.k];i.value=esCol(v)?v:'#888888'});
+  for(const k of['ropa','cab','cue'])$('crF').querySelector(`[data-c=${k}C]`).hidden=!CR[k];
+  const act=l.dog.n,mismo=CR.de===l.id;
+  $('crT').textContent=mismo?`Ya vive con ${l.own.n}.`:`Va a ocupar el lugar de ${act}.${S.done[l.id]?` ${act} ya había salido: tu chihuahua va a tener que convencer a ${l.own.n} de nuevo.`:''}`;
+  $('crGo').textContent='A convencer a '+l.own.n;const o=$('crF').querySelector('[data-x=fuera]');if(o)o.textContent='Que vuelva '+LV.find(l=>l.id===CR.de).dog0.n}
+function cierra(){CR=null;$('crea').hidden=true;$('map').inert=false;drawMap()}
+function previa(){const[c,w,h]=fit($('cPv')),l=LV.find(l=>l.id===CR.home)||LV[0],k=Math.min(w/430,h/330),g=h-34*k;
+  rr(c,0,0,w,h,0,l.wall);for(let x=0;x<w;x+=64*k)rr(c,x,0,32*k,h,0,l.wall2);rr(c,0,g-62*k,w,14*k,0,'#fff');rr(c,0,g-48*k,w,h,0,l.floor);el(c,w/2,g+4*k,w*.46,20*k,l.chair+'99');
+  person(c,w/2+112*k,g-6*k,k*1.02,l.own,l.sts[2],{chair:l.chair,look:-1,t:T});dog(c,w/2-86*k,g+12*k,k*1.75,1,perro(CR),{t:T,happy:1})}
+$('crear').onclick=()=>taller();
+$('crF').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{k,v,x}=b.dataset;
+  if(k){CR[k]=v;pinta()}
+  else if(x==='azar'){Object.assign(CR,azar(),CR.de?{n:CR.n}:{});$('crE').textContent='';pinta();sfx.pick()}
+  else if(x==='dueno'){CR.home=uno(LV.filter(l=>!lock(l)&&l.id!==CR.home)).id;pinta();sfx.pick()}
+  else if(x==='fuera'){delete S.mios[CR.de];viste();save();cierra()}
+  else if(x==='cerrar')cierra()};
+$('crF').oninput=e=>{const t=e.target;if(t.id==='crN'){CR.n=limpiaNom(t.value);$('crE').textContent=''}else if(t.id==='crH'){CR.home=t.value;pinta()}else if(t.type==='color'){CR[t.dataset.k]=t.value;pinta()}};
+$('crF').onsubmit=e=>{e.preventDefault();if(!CR.n){$('crE').textContent='Ponele un nombre para que el dueño lo pueda llamar.';$('crN').focus();return}
+  const l=LV.find(l=>l.id===CR.home);if(!l||lock(l))return;if(CR.de&&CR.de!==l.id)delete S.mios[CR.de];if(CR.de!==l.id)delete S.done[l.id];
+  S.mios[l.id]=limpia(CR);S.park=parkOf(l);viste();save();cierra();intro(l)};
+
 /* ---------- Tarjetas ---------- */
 let acts={};
 function card(html,a={},pic){acts=a;const d=$('card').firstElementChild;d.innerHTML=html;$('card').hidden=false;if(pic){const[c,w,h]=fit(d.querySelector('canvas'));pic(c,w,h)}d.querySelector('button')?.focus({preventScroll:true})}
 $('card').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;$('card').hidden=true;acts[b.dataset.a]?.()};
 function intro(l){
-  card(`<canvas aria-hidden="true"></canvas><h2>${l.dog.n} y ${l.own.n}</h2><p>${l.own.n} tiene ${l.own.age} años y es ${l.own.job}. Para salir hay que desarmarle tres excusas.</p><ul>${l.traits.map(x=>`<li>${x}</li>`).join('')}</ul><p>Cada cosa funciona en su momento: fijate qué está haciendo. Si te mira, no agarres nada. Si no sabés qué hacer, preguntale a la paloma de la ventana.</p><p>Tocá una cosa para acercarte y tocala de nuevo para usarla. Con teclado: flechas, E para usar y 1 a 4 para los trucos.</p>${deNoche(l)?'<p><b>Ojo, es de noche:</b> caen visitas. Escuchá qué dicen y elegí el truco justo antes de que se les acabe el tiempo.</p>':''}<div class="row"><button class="main" data-a="go">A convencer</button><button class="alt" data-a="close">Volver</button></div>`,{go:()=>startHome(l)},(c,w,h)=>{rr(c,0,0,w,h,0,l.wall);rr(c,0,h-26,w,26,0,l.floor);person(c,w*.64,h-10,.7,l.own,l.sts[2],{chair:l.chair,look:-1,t:1});dog(c,w*.27,h-10,1.1,1,l.dog,{t:1})})}
+  card(`<canvas aria-hidden="true"></canvas><h2>${l.dog.n} y ${l.own.n}</h2><p>${l.own.n} tiene ${l.own.age} años y es ${l.own.job}. Para salir hay que desarmarle tres excusas.</p><ul>${l.traits.map(x=>`<li>${x}</li>`).join('')}</ul><p>Cada cosa funciona en su momento: fijate qué está haciendo. Si te mira, no agarres nada. Si no sabés qué hacer, preguntale a la paloma de la ventana.</p><p>Tocá una cosa para acercarte y tocala de nuevo para usarla. Con teclado: flechas, E para usar y 1 a 4 para los trucos.</p>${deNoche(l)?'<p><b>Ojo, es de noche:</b> caen visitas. Escuchá qué dicen y elegí el truco justo antes de que se les acabe el tiempo.</p>':''}<div class="row"><button class="main" data-a="go">A convencer</button><button class="alt" data-a="c">${S.mios[l.id]?'Cambiarle el look':'Jugar con uno creado por mí'}</button><button class="alt" data-a="close">Volver</button></div>`,{go:()=>startHome(l),c:()=>taller(l.id)},(c,w,h)=>{rr(c,0,0,w,h,0,l.wall);rr(c,0,h-26,w,26,0,l.floor);person(c,w*.64,h-10,.7,l.own,l.sts[2],{chair:l.chair,look:-1,t:1});dog(c,w*.27,h-10,1.1,1,l.dog,{t:1})})}
 
 /* ---------- Casa ---------- */
-function show(m){mode=m;$('map').hidden=m!=='map';$('play').hidden=m==='map';$('ctl').hidden=$('ex').hidden=$('state').hidden=m!=='home';$('hud').hidden=m!=='park';$('enc').hidden=$('bO').hidden=$('bD').hidden=true;keys.l=keys.r=false;if(m==='map')drawMap()}
+function show(m){mode=m;callar();$('let').hidden=true;$('map').hidden=m!=='map';$('play').hidden=m==='map';$('ctl').hidden=$('ex').hidden=$('state').hidden=m!=='home';$('hud').hidden=m!=='park';$('enc').hidden=$('bO').hidden=$('bD').hidden=true;keys.l=keys.r=false;if(m==='map')drawMap()}
 const keys={l:false,r:false};
 function startHome(l){
   L=l;G={x:210,y:0,vy:0,dir:1,item:null,pat:100,done:[0,0,0],si:0,st:l.sts.map(s=>({...s,t:deNoche(l)?s.t*.85:s.t})),vis:null,nv:deNoche(l)?13:1e9,vp:mezcla(PJ.filter(p=>p.en==='casa')),left:l.sts[0].t,cam:0,lockT:0,mood:'',moodT:0,cd:0,man:false,retos:0,ob:l.ob.map(o=>({...o})),bo:0,bd:0,tgt:null,fails:0,win:0,sh:0};
@@ -672,8 +810,8 @@ function ui(){
   $('ex').innerHTML=L.ex.map((e,i)=>`<li class="${G.done[i]?'d':''}">${e.t}</li>`).join('');
   stUi()}
 function stUi(){if(G.vis)return;const s=cur();$('stN').textContent=s.n+(s.alert?': ¡te mira!':'');$('state').className=s.alert?'eye':''}
-function sayO(t,d=3.6){$('bO').textContent=t;$('bO').hidden=false;G.bo=d}
-function sayD(t,d=3.2){$('bD').textContent=t;$('bD').hidden=false;G.bd=d}
+function sayO(t,d=3.6){$('bO').textContent=conNom(t);$('bO').hidden=false;G.bo=d}
+function sayD(t,d=3.2){$('bD').textContent=conNom(t);$('bD').hidden=false;G.bd=d}
 function pat(d){
   if(!d)return;G.pat=clamp(G.pat+d,0,100);if(d<0){sfx.bad();G.sh=.3;G.fails++}
   if(G.pat<=0){G.retos++;G.pat=65;G.lockT=4;drop();G.x=60;G.tgt=null;sayO(`¡${L.dog.n}, a la cucha!`,4);sayD('Uf. Espero un ratito y vuelvo a la carga.',4)}
@@ -813,8 +951,8 @@ function parkBg(c,vw,K,X){
 
 const LEN=50;
 function startPark(id){const K=PK.find(k=>k.id===id)||PK[0];S.park=K.id;save();show('park');P={K,D:pack(K.id),t:0,x:0,y:0,vy:0,hold:false,pts:0,combo:0,hist:[],th:[],nx:700,hurt:0,val:4,enc:null,ne:8,q:mezcla(PJ.filter(p=>p.en==='paseo')),fx:[],end:0,k:0};
-  $('st').innerHTML='<b>Paseo: '+K.n+'</b><span>Tocá la pantalla o apretá espacio para saltar. '+(K.noche?'Con cuatro sustos se termina el paseo.':'Mantené para saltar más alto.')+'</span>';$('enc').hidden=true;sfx.bark()}
-function susto(){const p=P;if(!p.K.noche||p.over)return;if(--p.val<=0){p.over=.01;p.enc=null;$('enc').hidden=$('bO').hidden=true}}
+  $('st').innerHTML='<b>Paseo: '+K.n+'</b><span>Tocá la pantalla o apretá espacio para saltar. '+(K.noche?'Con cuatro sustos se termina el paseo.':'Mantené para saltar más alto.')+'</span>';$('enc').hidden=true;$('st').insertAdjacentHTML('beforeend',`<button id="mus" aria-pressed="${S.snd}">Música: ${S.snd?'sí':'no'}</button>`);sfx.bark();musica(K.noche)}
+function susto(){const p=P;if(!p.K.noche||p.over)return;if(--p.val<=0){p.over=.01;callar();p.enc=null;$('enc').hidden=$('bO').hidden=true}}
 function responder(t){const e=P&&P.enc;if(!e||e.res||P.over)return;e.res=t===e.c.ok?1:-1;e.r=1.5;$('enc').hidden=true;$('bO').textContent=e.res>0?e.c.si:e.c.no;P.mood=t||'';
   if(e.res>0){P.pts+=60;P.combo+=3;sfx.ok()}else{P.pts=Math.max(0,P.pts-30);P.combo=0;sfx.bad();susto()}if(t==='ladrar')sfx.bark()}
 function encuentro(dt,lead,vw){const p=P,e=p.enc;
@@ -857,6 +995,7 @@ function park(dt){
   for(const f of p.fx){f.t+=dt;c.globalAlpha=Math.max(0,1-f.t);c.fillStyle=f.c;c.font='24px Chango,sans-serif';c.textAlign='center';c.fillText(f.s,f.x,g-f.y-f.t*50)}c.globalAlpha=1;c.textAlign='start';p.fx=p.fx.filter(f=>f.t<1);
   if(p.end&&!calm)for(let i=0;i<60;i++){const q=(i*97%100)/100;rr(c,(i*173%1000)/1000*vw+Math.sin(T*3+i)*14,((T*.25+q)%1)*560-20,8,13,2,['#e0352b','#ffd23f','#a37fe6','#fff'][i%4])}
   c.restore();
+  const ln=MU&&!p.over?Math.floor(Math.max(0,MU.i-Math.round((MU.t-AC.currentTime)/MU.p))/16)%8:-1;if(ln!==p.ln){p.ln=ln;$('let').hidden=ln<0;if(ln>=0)$('let').textContent='♪ '+LETRA[ln]+' ♪'}
   $('hud').textContent=p.pts+' puntos'+(left>0?'  ·  '+Math.ceil(left)+' s':'')+(p.K.noche?'  ·  Valentía '+Math.max(0,p.val)+' de 4':'');
 }
 function fx(s,x,y,c){P.fx.push({s,x,y,c,t:0})}
@@ -864,6 +1003,8 @@ function fx(s,x,y,c){P.fx.push({s,x,y,c,t:0})}
 /* ---------- Controles ---------- */
 $('back').onclick=()=>{G=P=null;show('map')};
 $('reset').onclick=()=>askReset();
+$('st').onclick=e=>{if(e.target.id!=='mus'||!P)return;S.snd=!S.snd;save();sndUi();e.target.textContent='Música: '+(S.snd?'sí':'no');e.target.setAttribute('aria-pressed',S.snd);e.target.blur();S.snd&&!P.over?musica(P.K.noche):callar()};
+document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
 const sndUi=()=>{$('snd').textContent='Sonido: '+(S.snd?'sí':'no');$('snd').setAttribute('aria-pressed',S.snd)};
 $('snd').onclick=()=>{S.snd=!S.snd;save();sndUi();if(S.snd)sfx.bark()};
 for(const[id,k]of[['mL','l'],['mR','r']]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[k]=true};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys[k]=false;b.oncontextmenu=e=>e.preventDefault()}
@@ -878,6 +1019,7 @@ $('stage').onpointerdown=e=>{
 $('enc').onpointerdown=e=>e.stopPropagation();$('enc').onclick=e=>{const b=e.target.closest('[data-e]');if(b){responder(b.dataset.e);b.blur()}};
 addEventListener('pointerup',()=>{if(P)P.hold=false});
 addEventListener('keydown',e=>{
+  if(CR&&e.key==='Escape')return cierra();
   if(!$('card').hidden||mode==='map'||mode==='idle')return;const k=e.key.toLowerCase(),btn=document.activeElement?.tagName==='BUTTON';
   if(k==='escape')return $('back').click();
   if(mode==='park'){if(P&&P.enc){const t={1:'ojitos',2:'ladrar',3:'baile'}[k];if(t){e.preventDefault();responder(t)}return}if((k===' '&&!btn)||k==='arrowup'||k==='w'){e.preventDefault();if(!e.repeat)jump()}return}
@@ -892,10 +1034,11 @@ const ro=new ResizeObserver(()=>{if(mode==='map')cardsDraw()});ro.observe($('zon
 
 let prev=performance.now();
 function loop(n){const dt=Math.min(.04,(n-prev)/1000);prev=n;requestAnimationFrame(loop);
-  if(mode==='map'){T+=dt;if(scrollY<500)hero()}
+  if(CR){T+=dt;previa()}
+  else if(mode==='map'){T+=dt;if(scrollY<500)hero()}
   else if($('card').hidden){T+=dt;if(mode==='home'&&G)home(dt);else if(mode==='park'&&P)park(dt)}}
-const start=d=>{load(d);sndUi();show('map');requestAnimationFrame(loop)};
-const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+const start=d=>{load(d);sndUi();show('map');if(d?.dr&&LV.some(l=>l.id===d.dr.home))taller('',{...limpia(d.dr),home:d.dr.home,de:S.mios[d.dr.de]?d.dr.de:''});requestAnimationFrame(loop)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S,dr:CR}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
 </script>
